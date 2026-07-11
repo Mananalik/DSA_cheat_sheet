@@ -1,0 +1,59 @@
+Sliding Window (Frequency Tracking / K Distinct Elements)
+
+1. Linguistic Triggers
+
+ - "At most K distinct characters/elements"
+
+ - "Two baskets, each holding a single type" (Mental translation: K = 2)
+
+ - "Longest contiguous sequence containing limited variations"
+
+2. The Logical Framework
+
+ - The Engine (Traversal/Iteration): Initialize Left and Right pointers. Utilize a HashMap (or array if elements are bounded integers/ASCII) to track the frequency of each element within the current window.
+
+ - The Action (Per-Node/Step Logic):
+
+    1. Expand the window by adding the element at Right to the frequency map.
+
+    2. Assess validity: Check if the number of unique elements (map.size()) strictly exceeds the constraint (e.g., > 2).
+
+    3. If invalid, decrement the frequency of the element at the Left pointer.
+
+    4. Crucial: If the frequency of the Left element drops to 0, physically remove it from the map to correctly update map.size(). Advance Left.
+
+    5. Calculate window size and dynamically update the global maximum.
+
+ - The Base Case (Termination): The algorithm terminates when the Right pointer exceeds the array boundaries.
+
+3. Critical Edge Cases & "Gotchas"
+
+ - Trap 1: Forgetting to completely remove a key from the Hash Map when its value reaches 0. If left in the map with a value of 0, map.size() will return an inaccurate count of distinct elements, breaking the window logic.
+
+ - Trap 2: Using .get() on a Hash Map without verifying .containsKey() first (or failing to use .getOrDefault()), leading to Null Pointer Exceptions during the expansion phase.
+
+4. Core Reference Problems
+
+ - LeetCode 904: Fruit Into Baskets
+
+ - LeetCode 340: Longest Substring with At Most K Distinct Characters
+
+📝 Example Application: Fruit Into Baskets (LeetCode 904)
+
+The Optimized Non-Shrinking Implementation
+
+The Engine: Left and Right pointers initialized at 0, traversing array fruits.
+
+The Action:
+
+1. Insert fruits[Right] into the HashMap, updating its frequency.
+
+2. If map.size() > 2:
+
+ - Decrement the frequency of fruits[Left].
+
+ - If map.get(fruits[Left]) == 0, execute map.remove(fruits[Left]).
+
+ - Advance Left by 1. (Note: Using an if instead of a while here maintains the maximum historical window size, optimizing the time complexity to a strict $O(N)$).
+
+3. If map.size() <= 2: calculate length (Right - Left + 1) and update maxLen.
