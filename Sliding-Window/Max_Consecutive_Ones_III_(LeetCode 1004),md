@@ -1,0 +1,25 @@
+1. Linguistic Triggers
+
+"Maximum number of consecutive 1's"
+
+"Flip at most k 0's" -> (Mentally translate this to: "Find the longest contiguous subarray containing at most K zeroes").
+
+2. The Logical Framework
+
+The Engine: Initialize Left and Right pointers. Iterate Right through the binary array.
+
+The Action:
+
+If the element at Right is a 0, increment a zeroCount.
+
+If zeroCount > K (invalid state), evaluate the element at Left. If it is a 0, decrement zeroCount. Advance the Left pointer by 1.
+
+Calculate the maximum length using Right - Left + 1.
+
+The Base Case: Terminate when the Right pointer exceeds the array boundaries.
+
+3. Critical Edge Cases & "Gotchas"
+
+Trap 1 (Advanced Optimization): Using an if statement instead of a while loop to advance the Left pointer. By using an if, the window never shrinks—it only grows or slides forward maintaining its maximum historical size. This is a highly efficient $O(N)$ trick.
+
+Trap 2: Attempting to physically mutate the array (changing 0s to 1s). The optimal strategy strictly involves mathematical counting rather than array mutation.
