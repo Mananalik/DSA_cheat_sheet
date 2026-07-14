@@ -1,0 +1,61 @@
+1. Linguistic Triggers
+
+"Number of subarrays" or "Total count of contiguous subarrays"
+
+"Sum equals exactly K" or "Exactly K distinct elements"
+
+The presence of neutral elements (e.g., 0s in a sum, or even numbers when counting odds, which create multiple valid subarrays within the same window boundaries).
+
+2. The Logical Framework
+
+The Engine (Traversal/Iteration): A standard sliding window encapsulated within a helper function designed strictly to calculate subarrays meeting an "at most" condition (e.g., $Sum \le K$ or $Odds \le K$). The main function calls this helper twice.
+
+The Action (Per-Node/Step Logic):
+
+Expand the Right pointer and absorb the element into the current window state (e.g., if (arr[Right] % 2 != 0) odds++).
+
+Assess validity: While the state strictly exceeds the constraint (odds > K), advance the Left pointer to shrink the window and update the state.
+
+The Mathematical Core: Calculate the current window size (Right - Left + 1). Add this size to the total tally. This operates on the mathematical principle that a valid window of size $N$ contains exactly $N$ valid subarrays ending at the Right index.
+
+The Transformation: To find the exact count, execute the formula: AtMost(Goal) - AtMost(Goal - 1).
+
+The Base Case (Termination): The algorithm terminates when the Right pointer exceeds array bounds. The AtMost helper function must immediately return 0 if the target constraint is mathematically invalid (e.g., $Goal < 0$).
+
+3. Critical Edge Cases & "Gotchas"
+
+Trap 1: Attempting to count exact matches in a single pass. Standard sliding windows fail to account for leading neutral elements (like 0s or even numbers) because the window shrinks based on exceeding a limit, not matching it. The double-pass "At Most" transformation bypasses this entirely.
+
+Trap 2: Unhandled negative constraints. When calculating AtMost(Goal - 1) where the original Goal is 0, the helper function will receive a target of -1. Failing to explicitly handle if (goal < 0) return 0; at the top of the helper function will result in logic errors.
+
+4. Core Reference Problems
+
+LeetCode 930: Binary Subarrays With Sum
+
+LeetCode 1248: Count Number of Nice Subarrays
+
+LeetCode 992: Subarrays with K Different Integers
+
+📝 Example Application: Count Number of Nice Subarrays (LeetCode 1248)
+
+1. Linguistic Triggers
+
+"Continuous subarray is called nice"
+
+"Exactly k odd numbers on it" -> (Mentally translate this to: "Find total count of subarrays where a specific condition equals exactly K").
+
+2. The Logical Framework
+
+The Engine: We bypass the impossible single-pass exact count by returning atMost(nums, k) - atMost(nums, k - 1).
+
+The Action (Inside atMost helper):
+
+Expand Right: Check if the incoming number is odd using modulo (nums[Right] % 2 != 0). If yes, increment the odds counter.
+
+Assess validity: while (odds > target), shrink the window. If the element leaving at Left is odd, decrement the odds counter. Advance Left.
+
+The Mathematical Core: Add the size of the valid window to the total count (cnt += Right - Left + 1).
+
+3. Critical Edge Cases & "Gotchas"
+
+The "Invisible Zeroes" Trap: Even numbers act exactly like 0s in a sum problem. [2, 2, 1, 2, 2] with k=1 has multiple valid subarrays ([1], [2, 1], [1, 2], etc.). The AtMost transformation elegantly handles this without requiring complex arrays to track the indices of even numbers.
