@@ -1,0 +1,61 @@
+1. Linguistic Triggers
+
+"Number of substrings/subarrays"
+
+"Containing at least [K] occurrences" or "Containing all characters [a, b, c]"
+
+The defining characteristic is a monotonic condition: if a specific window is valid, expanding the window further in the same direction will always remain valid.
+
+2. The Logical Framework
+
+The Engine (Traversal/Iteration): Initialize Left and Right pointers. Utilize a frequency map or array to track the current state. The Right pointer expands continuously.
+
+The Action (Per-Node/Step Logic):
+
+Expand Right: Absorb the current element into the state tracker.
+
+Assess validity: while the current window is VALID (e.g., frequencies of 'a', 'b', and 'c' are all $\ge 1$).
+
+The Mathematical Core: If the window [Left ... Right] is valid, then every substring extending from Left to the end of the array is also valid. Therefore, mathematically add (Total_Array_Length - Right) to the global count.
+
+Shrink the window: Remove the element at Left from the state tracker and advance the Left pointer to search for smaller valid windows.
+
+The Base Case (Termination): The algorithm terminates when the Right pointer exceeds the array boundaries.
+
+3. Critical Edge Cases & "Gotchas"
+
+Trap 1: Misunderstanding the count formula. When a valid window is found, you do not add the size of the window. You add the number of valid extensions remaining in the array: N - Right (assuming 0-indexed traversal).
+
+Trap 2: Applying this framework to non-monotonic problems. This logic strictly fails if adding elements to a valid window can make it invalid (e.g., "Sum equals exactly K"). It only works for "At Least" thresholds.
+
+4. Core Reference Problems
+
+LeetCode 1358: Number of Substrings Containing All Three Characters
+
+LeetCode 3325: Count Substrings With K-Frequency Characters I
+
+📝 Example Application: Number of Substrings Containing All Three Characters (LeetCode 1358)
+
+1. Linguistic Triggers
+
+"Number of substrings" -> Indicates mathematical counting.
+
+"Containing at least one occurrence of all these characters" -> The classic "At Least" monotonic trigger.
+
+2. The Logical Framework
+
+The Engine: Initialize l and r pointers. Use an integer array freq[3] to track counts of 'a', 'b', and 'c'.
+
+The Action:
+
+Expand Right: freq[s.charAt(r) - 'a']++
+
+Assess validity: while (freq[0] >= 1 && freq[1] >= 1 && freq[2] >= 1)
+
+The Mathematical Core: Add remaining valid substrings to count: cnt += (n - r)
+
+Shrink: Decrement the frequency of the character at Left and do l++.
+
+3. Critical Edge Cases & "Gotchas"
+
+The if vs while Trap: A common mistake is using an if statement to shrink the window instead of a while loop. If the string is "aabc", the window becomes valid at the letter 'c'. If you use an if, it counts the extension, shrinks to "abc", and moves on. You entirely miss counting the inner valid window "abc". Always use a while loop to exhaust every valid sub-window before allowing Right to expand further.
