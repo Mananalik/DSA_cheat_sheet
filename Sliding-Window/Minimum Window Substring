@@ -1,0 +1,81 @@
+# Minimum Window Substring
+
+A comprehensive guide and optimal solution for solving the **Minimum Window Substring** problem using the Variable-Size Sliding Window pattern with a HashMap frequency tracker.
+
+## Problem Statement
+
+Given two strings `s` and `t` of lengths `m` and `n` respectively, return the minimum window substring of `s` such that every character in `t` (including duplicates) is included in the window. If there is no such substring, return the empty string `""`.
+
+## Intuition & Pattern
+
+This is the ultimate test of the **Variable-Size Sliding Window** pattern. Unlike problems where we want the *longest* window, here we want the *shortest* valid window. 
+
+The strategy relies on two phases:
+1. **Expansion:** Expand the right pointer (`r`) to include characters until our window contains all required characters from `t`.
+2. **Contraction:** Once valid, shrink the left pointer (`l`) as much as possible while maintaining validity to find the absolute minimum length.
+
+### The Tracking Trick ($O(1)$ Validation)
+Instead of iterating through the HashMap to check if our window satisfies `t` at every step (which would degrade performance to $O(N 	imes K)$), we maintain a `cnt` variable representing how many unique characters from `t` have met their required frequency quota.
+
+## Java Implementation
+
+```java
+import java.util.HashMap;
+import java.util.Map;
+
+class Solution {
+    public String minWindow(String s, String t) {
+        if (s == null || t == null || s.length() < t.length()) return "";
+        
+        // 1. Build blueprint map for target string t
+        Map<Character, Integer> mp = new HashMap<>();
+        for (char ch : t.toCharArray()) {
+            mp.put(ch, mp.getOrDefault(ch, 0) + 1);
+        }
+        
+        int l = 0, r = 0;
+        int cnt = 0;
+        int n = s.length();
+        int minLen = Integer.MAX_VALUE;
+        int startIndex = -1;
+        
+        // Window frequency map
+        HashMap<Character, Integer> mp1 = new HashMap<>();
+        
+        while (r < n) {
+            char chr = s.charAt(r);
+            mp1.put(chr, mp1.getOrDefault(chr, 0) + 1);
+            
+            // If current character count matches its required frequency in t, increment matched counter
+            if (mp.containsKey(chr) && mp1.get(chr).equals(mp.get(chr))) {
+                cnt++;
+            }
+            
+            // Once the window is valid, contract from the left to find minimum length
+            while (cnt == mp.size()) {
+                if (r - l + 1 < minLen) {
+                    minLen = r - l + 1;
+                    startIndex = l;
+                }
+                
+                char chl = s.charAt(l);
+                mp1.put(chl, mp1.get(chl) - 1);
+                
+                // If dropping this character drops it below the required frequency, decrement counter
+                if (mp.containsKey(chl) && mp1.get(chl) < mp.get(chl)) {
+                    cnt--;
+                }
+                l++;
+            }
+            r++;
+        }
+        
+        return startIndex == -1 ? "" : s.substring(startIndex, startIndex + minLen);
+    }
+}
+```
+
+## Complexity Analysis
+
+- **Time Complexity:** $O(m + n)$, where $m$ is the length of string `s` and $n$ is the length of string `t`. Each character is visited at most twice (once by `r` and once by `l`).
+- **Space Complexity:** $O(m + n)$ or $O(1)$ auxiliary space relative to the alphabet size, used by the HashMaps to store character frequencies.
