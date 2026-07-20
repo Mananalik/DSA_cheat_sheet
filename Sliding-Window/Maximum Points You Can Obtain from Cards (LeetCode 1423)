@@ -1,0 +1,71 @@
+1. Linguistic Triggers
+
+"Pick exactly K elements from either the beginning or the end."
+
+"Maximum/Minimum score from the edges."
+
+The defining characteristic is the inability to take elements from the middle of the array, forcing you to choose a combination of prefixes and suffixes.
+
+2. The Logical Framework
+
+The Engine (The Baseline): Instead of evaluating choices recursively (which causes TLE), initialize a "baseline" window. Greedily pick all K elements from the left side of the array. Track this total as lsum and set it as your maxSum.
+
+The Action (The Transfer):
+
+Initialize an rsum (right sum) to 0.
+
+Initialize an rIndex pointing to the very end of the array (N - 1).
+
+Iterate backwards from i = K - 1 down to 0. (This represents stepping back through your left hand).
+
+Drop: Subtract arr[i] from lsum.
+
+Pick: Add arr[rIndex] to rsum, then decrement rIndex.
+
+Assess: Calculate the new total (lsum + rsum) and update maxSum.
+
+The Base Case (Termination): The algorithm terminates after exactly K transfers (when you have fully dropped all left elements and picked K right elements).
+
+3. Critical Edge Cases & "Gotchas"
+
+Trap 1: Recalculating the sum from scratch at every step. A common mistake is using a nested loop to calculate the sum of the left parts and right parts, turning an $O(K)$ optimal solution into an $O(K^2)$ brute force. Always mathematically adjust the running sums (lsum and rsum).
+
+Trap 2: The "Inner Window" alternative. Some solutions find the minimum subarray of size N - K in the middle to subtract from the total array sum. While valid, it fails or becomes overly complex if K == N (the window size becomes 0) or if calculating the total array sum causes integer overflow. The "Transfer" technique avoids this entirely.
+
+4. Core Reference Problems
+
+LeetCode 1423: Maximum Points You Can Obtain from Cards
+
+LeetCode 1658: Minimum Operations to Reduce X to Zero (Can be mapped to a similar inverse logic)
+
+📝 Example Application: Maximum Points You Can Obtain from Cards (LeetCode 1423)
+
+1. Linguistic Triggers
+
+"Take one card from the beginning or from the end"
+
+"Take exactly k cards"
+
+"Maximum score"
+
+2. The Logical Framework
+
+The Engine: Loop i from 0 to K-1, adding cardPoints[i] to lsum. maxSum = lsum.
+
+The Action:
+
+rIndex = n - 1
+
+Loop i from K-1 down to 0:
+
+lsum -= cardPoints[i]
+
+rsum += cardPoints[rIndex]
+
+rIndex--
+
+maxSum = Math.max(maxSum, lsum + rsum)
+
+3. Critical Edge Cases & "Gotchas"
+
+The Indexing Trap: When running the transfer loop backwards, ensure you start at K - 1 (the right-most card in your left hand) and not K, to avoid IndexOutOfBounds exceptions if K == N.
