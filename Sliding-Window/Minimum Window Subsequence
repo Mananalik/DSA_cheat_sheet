@@ -1,0 +1,33 @@
+1. Linguistic Triggers
+
+"Smallest substring" or "Minimum window"
+
+"Appears as a subsequence" or "Characters must appear in the same order/sequence"
+
+Crucial Distinction: Whenever a problem demands that characters match in a strict order, Hash Maps frequency trackers become useless. You must transition to a purely mechanical Two-Pointer approach.
+
+2. The Logical Framework
+
+The Engine (The Forward Pass): Initialize p1 (for the main string) and p2 (for the target subsequence). Move p1 forward greedily. When s1.charAt(p1) == s2.charAt(p2), increment p2.
+
+The Action (The Reverse Pass):
+
+Pause & Mark: Once p2 == s2.length(), you have found a valid window. Save p1 as your end boundary.
+
+Shrink Backwards: Immediately step p2 back to the last character of s2. Walk p1 backwards, decrementing p2 only when the characters match.
+
+Capture: When p2 < 0, you have successfully walked all the way backward through s2. Your p1 is now sitting exactly at the tightest possible start index! Update your global minLen and bestStart.
+
+The Reset (Critical): To search for overlapping windows, you cannot just continue from end. You must jump p1 to start + 1, reset p2 = 0, and resume the forward pass.
+
+3. Critical Edge Cases & "Gotchas"
+
+Trap 1: The Infinite Reverse Loop. Resetting p2 = 0 inside the reverse loop will prevent p2 from ever reaching < 0, causing an infinite loop. The reset must happen after the reverse walk is completely finished.
+
+Trap 2: Substring Math. In Java, s.substring(beginIndex, endIndex) uses the absolute stopping index, not the length. When returning the final string using a saved start and minLen, the correct mathematical slice is always s.substring(start, start + minLen).
+
+Trap 3: Pointer Corruption. Never set p2 = end during the reverse walk. p2 is strictly the index tracker for the short target string s2. Setting it to an index from the massive string s1 will immediately cause an IndexOutOfBoundsException.
+
+4. Core Reference Problems
+
+LeetCode 727: Minimum Window Subsequence
